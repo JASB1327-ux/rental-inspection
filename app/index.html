@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App gratuita de inspección de entrada y salida | QuickCasa</title>
+    <meta
+      name="description"
+      content="Inspecciona una propiedad en renta cuarto por cuarto desde tu celular, con fotos, notas y firmas, y descarga un reporte en PDF con fecha y hora. Gratis, sin conexión y sin cuenta." />
+    <meta
+      name="theme-color"
+      content="#5b1fe0"
+      media="(prefers-color-scheme: light)" />
+    <meta
+      name="theme-color"
+      content="#121019"
+      media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="https://quickcasa.ai">QuickCasa</a>
+        <a class="product" href="#">Inspección de rentas</a>
+        <nav aria-label="Enlaces del proyecto">
+          <a href="https://github.com/QuickCasa/rental-inspection"
+            >Código en GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="banner banner-top" id="update-banner" hidden>
+        <p><strong>Hay una versión nueva de la app.</strong></p>
+        <div class="actions">
+          <button type="button" class="button button-primary" id="update-now">
+            Actualizar ahora
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main id="home-view">
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Para propietarios e inquilinos</p>
+          <h1>App gratuita de inspección de entrada y salida</h1>
+          <p class="lede">
+            Recorre la propiedad cuarto por cuarto con tu celular. Califica cada
+            elemento, agrega notas y fotos, recaba firmas y descarga un reporte
+            en PDF que muestra cuándo se agregó cada foto y cuándo se hizo cada
+            firma. Funciona sin conexión, no pide cuenta y nada sale de tu
+            dispositivo.
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap stack">
+        <form class="panel" id="start-form" novalidate>
+          <h2 class="panel-title">Iniciar una inspección</h2>
+          <fieldset class="choices">
+            <legend>Tipo de inspección</legend>
+            <label class="choice"
+              ><input type="radio" name="kind" value="move-in" checked />
+              Entrada</label
+            >
+            <label class="choice"
+              ><input type="radio" name="kind" value="move-out" /> Salida</label
+            >
+            <label class="choice"
+              ><input type="radio" name="kind" value="routine" /> Rutina</label
+            >
+          </fieldset>
+          <div class="actions">
+            <button type="submit" class="button button-primary">
+              Iniciar la inspección
+            </button>
+          </div>
+          <p class="hint">
+            ¿Vas a hacer la salida de un inquilino cuya inspección de entrada
+            está en este dispositivo? Iníciala desde esa inspección, aquí abajo,
+            para que cada elemento muestre cómo estaba a la entrada.
+          </p>
+        </form>
+
+        <section class="panel" aria-labelledby="list-title">
+          <h2 class="panel-title" id="list-title">
+            Inspecciones en este dispositivo
+          </h2>
+          <ul class="cards" id="inspection-list"></ul>
+          <p class="hint" id="empty-list" hidden>
+            Aún no hay ninguna. Las inspecciones que inicies se guardan en este
+            navegador.
+          </p>
+          <div class="actions">
+            <label class="button button-secondary file-button">
+              <span>Abrir un respaldo</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                class="visually-hidden"
+                id="open-backup" />
+            </label>
+          </div>
+          <p class="hint">
+            Un respaldo contiene una inspección y sus fotos. Úsalo para pasarla
+            a otro dispositivo o para conservarla.
+          </p>
+          <p class="hint status" id="home-status" aria-live="polite"></p>
+        </section>
+
+        <p class="install-hint">
+          Para usarla como app, agrega esta página a tu pantalla de inicio. Una
+          vez que carga, funciona sin conexión.
+        </p>
+
+        <section class="prose">
+          <h2>Cómo funciona la comparación de salida</h2>
+          <p>
+            Inicia la salida desde la inspección de entrada y cada elemento
+            mostrará su calificación y notas de entrada junto a las nuevas. El
+            reporte enlista todo lo que está peor que a la entrada, para que
+            propietario e inquilino hablen del depósito con el mismo registro.
+          </p>
+
+          <h2>Conserva tus registros</h2>
+          <p>
+            Las inspecciones se guardan en este navegador, en este dispositivo,
+            y en ningún otro lugar. Si borras los datos de navegación, se
+            eliminan. De cada inspección que necesites conservar, descarga el
+            PDF, guarda un respaldo y envía el PDF firmado a todos los que
+            firmaron.
+          </p>
+
+          <h2>Antes de confiar en ella</h2>
+          <p>
+            Algunos estados tienen su propio formato de inspección, o reglas
+            sobre cuándo se hace y quién debe estar presente. Revisa las reglas
+            de tu localidad. El reporte registra el estado de la propiedad. No
+            es asesoría legal.
+          </p>
+
+          <h2>Por qué es gratis</h2>
+          <p>
+            QuickCasa creó esta app para propietarios e inquilinos y la publicó
+            como software libre bajo la licencia GNU Affero General Public
+            License. Cualquiera puede leer el código para comprobar que las
+            fotos se quedan en el dispositivo, y quien ofrezca a otras personas
+            una copia modificada debe compartir sus cambios.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <main id="inspection-view" hidden>
+      <div class="wrap stack">
+        <div class="view-header">
+          <a class="back" href="#">Todas las inspecciones</a>
+          <h1 id="inspection-title">Inspección</h1>
+        </div>
+
+        <div class="banner" id="baseline-banner" hidden>
+          <p id="baseline-text"></p>
+        </div>
+
+        <div class="banner" id="locked-banner" hidden>
+          <p>
+            <strong
+              >Este reporte está firmado, así que no se puede modificar.</strong
+            >
+            Si lo editas, se borran todas las firmas y todos firman de nuevo.
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              class="button button-secondary"
+              id="unlock"
+              data-confirm="Haz clic otra vez para borrar las firmas">
+              Editar el reporte
+            </button>
+          </div>
+        </div>
+
+        <form id="inspection-form" class="stack" novalidate>
+          <fieldset class="panel">
+            <legend><span class="step">01</span> Datos</legend>
+            <div class="grid">
+              <label class="field">
+                <span>Tipo de inspección</span>
+                <select name="kind" data-field="kind">
+                  <option value="move-in">Entrada</option>
+                  <option value="move-out">Salida</option>
+                  <option value="routine">Rutina</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Fecha de inspección</span>
+                <input name="date" data-field="date" type="date" />
+              </label>
+              <label class="field field-wide">
+                <span>Dirección y número interior</span>
+                <input name="address" data-field="address" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Propietario o empresa</span>
+                <input
+                  name="landlord"
+                  data-field="landlord"
+                  autocomplete="organization" />
+              </label>
+              <label class="field">
+                <span>Inquilinos</span>
+                <textarea
+                  name="tenants"
+                  data-field="tenants"
+                  rows="2"
+                  aria-describedby="tenants-hint"></textarea>
+                <small id="tenants-hint"
+                  >Un nombre por renglón. Cada inquilino tiene su espacio para
+                  firmar.</small
+                >
+              </label>
+              <label class="field">
+                <span>Llaves, tags y controles</span>
+                <textarea
+                  name="keys"
+                  data-field="keys"
+                  rows="2"
+                  placeholder="2 llaves de la puerta, 1 del buzón, 1 tag"></textarea>
+              </label>
+              <label class="field">
+                <span>Lecturas de medidores</span>
+                <textarea
+                  name="meters"
+                  data-field="meters"
+                  rows="2"
+                  placeholder="Luz, gas y agua, si los paga el inquilino"></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend><span class="step">02</span> Cuartos</legend>
+            <p class="hint">
+              Abre un cuarto para calificar cada elemento. Agrega fotos de todo
+              lo que no esté en buen estado.
+            </p>
+            <div id="rooms" class="rooms"></div>
+            <div class="add-room">
+              <label class="field">
+                <span>Agregar un cuarto</span>
+                <select id="room-choice"></select>
+              </label>
+              <button
+                type="button"
+                class="button button-secondary"
+                id="add-room">
+                Agregar el cuarto
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend><span class="step">03</span> Notas</legend>
+            <label class="field">
+              <span>Algo más sobre la propiedad</span>
+              <textarea name="notes" data-field="notes" rows="4"></textarea>
+            </label>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend><span class="step">04</span> Firmas</legend>
+            <label class="field">
+              <span>Comentarios del inquilino</span>
+              <textarea
+                name="tenantComments"
+                data-field="tenantComments"
+                rows="3"
+                aria-describedby="comments-hint"></textarea>
+              <small id="comments-hint"
+                >Lo que el inquilino no acepte o quiera dejar registrado.
+                Agrégalo antes de que alguien firme.</small
+              >
+            </label>
+            <ul class="signers" id="signers"></ul>
+          </fieldset>
+
+          <div class="panel panel-actions">
+            <div class="actions">
+              <button
+                type="button"
+                class="button button-primary"
+                id="download-pdf"
+                data-unlocked>
+                Descargar el reporte PDF
+              </button>
+              <button
+                type="button"
+                class="button button-secondary"
+                id="share-pdf"
+                data-unlocked
+                hidden>
+                Compartir el PDF
+              </button>
+              <button
+                type="button"
+                class="button button-secondary"
+                id="save-backup"
+                data-unlocked>
+                Guardar un respaldo
+              </button>
+            </div>
+            <p
+              class="hint status"
+              id="inspection-status"
+              aria-live="polite"></p>
+            <p class="hint">
+              Envía el PDF firmado a todos los que firmaron. Guarda un respaldo
+              para conservar la inspección y sus fotos fuera de este navegador.
+            </p>
+          </div>
+
+          <div class="danger">
+            <button
+              type="button"
+              class="button button-secondary"
+              id="delete-inspection"
+              data-unlocked
+              data-confirm="Haz clic otra vez para eliminarla con sus fotos">
+              Eliminar esta inspección
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Creada por <a href="https://quickcasa.ai">QuickCasa</a> en Kitchener,
+          Ontario. Versión modificada: traducida al español en diciembre de
+          2026. Software libre bajo la licencia
+          <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL</a>, con
+          el código original en
+          <a href="https://github.com/QuickCasa/rental-inspection">GitHub</a>.
+        </p>
+      </div>
+    </footer>
+
+    <dialog class="dialog" id="signature-dialog" aria-labelledby="sign-title">
+      <form method="dialog" class="stack-small" id="signature-form" novalidate>
+        <h2 id="sign-title">Firmar el reporte</h2>
+        <p id="sign-role"></p>
+        <label class="field">
+          <span>Tu nombre</span>
+          <input id="sign-name" autocomplete="name" />
+        </label>
+        <div class="field">
+          <span id="pad-label">Tu firma</span>
+          <canvas
+            class="signature-pad"
+            id="signature-pad"
+            role="img"
+            aria-labelledby="pad-label"
+            aria-describedby="pad-hint"></canvas>
+          <small id="pad-hint"
+            >Firma en el recuadro con el dedo, un lápiz óptico o el
+            mouse.</small
+          >
+        </div>
+        <p class="hint">
+          Al firmar confirmas que participaste en esta inspección y que leíste
+          el reporte.
+        </p>
+        <p class="error" id="sign-error" aria-live="polite"></p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button button-primary"
+            id="save-signature">
+            Guardar la firma
+          </button>
+          <button
+            type="button"
+            class="button button-secondary"
+            id="clear-signature">
+            Borrar
+          </button>
+          <button
+            type="button"
+            class="button button-secondary"
+            id="cancel-sign">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="photo-dialog" aria-labelledby="photo-caption">
+      <div class="stack-small">
+        <img class="photo-large" id="photo-large" alt="" />
+        <p id="photo-caption"></p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button button-secondary"
+            id="remove-photo"
+            data-confirm="Haz clic otra vez para quitarla">
+            Quitar esta foto
+          </button>
+          <button
+            type="button"
+            class="button button-primary"
+            id="close-photo"
+            autofocus>
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <template id="card-template">
+      <li class="card">
+        <h3 class="card-title"><a class="card-link" href="#"></a></h3>
+        <p class="card-meta"></p>
+        <p class="card-status"></p>
+        <div class="actions">
+          <button
+            type="button"
+            class="button button-secondary"
+            data-action="start-move-out"
+            hidden>
+            Iniciar la salida
+          </button>
+          <button
+            type="button"
+            class="link-button"
+            data-action="delete"
+            data-confirm="Haz clic otra vez para eliminar">
+            Eliminar
+          </button>
+        </div>
+      </li>
+    </template>
+
+    <template id="room-template">
+      <details class="room">
+        <summary>
+          <span class="room-title"></span>
+          <span class="room-progress"></span>
+        </summary>
+        <div class="room-body">
+          <label class="field room-name">
+            <span>Nombre del cuarto</span>
+            <input name="room-name" data-room-field="name" autocomplete="off" />
+          </label>
+          <ol class="items"></ol>
+          <div class="actions">
+            <button
+              type="button"
+              class="button button-secondary"
+              data-action="add-item">
+              Agregar un elemento
+            </button>
+            <button
+              type="button"
+              class="link-button"
+              data-action="remove-room"
+              data-confirm="Haz clic otra vez para quitar el cuarto y sus fotos">
+              Quitar este cuarto
+            </button>
+          </div>
+        </div>
+      </details>
+    </template>
+
+    <template id="item-template">
+      <li class="item">
+        <div class="item-header">
+          <input
+            class="item-name"
+            name="item-name"
+            data-item-field="name"
+            autocomplete="off"
+            aria-label="Nombre del elemento" />
+          <button
+            type="button"
+            class="link-button"
+            data-action="remove-item"
+            data-confirm="Haz clic otra vez para quitar">
+            Quitar
+          </button>
+        </div>
+        <fieldset class="conditions">
+          <legend class="visually-hidden">Estado</legend>
+        </fieldset>
+        <p class="item-baseline" hidden></p>
+        <textarea
+          name="item-notes"
+          data-item-field="notes"
+          rows="2"
+          aria-label="Notas"
+          placeholder="Notas, por ejemplo dónde está el daño y de qué tamaño"></textarea>
+        <div class="photos">
+          <ul class="thumbnails"></ul>
+          <label class="button button-secondary file-button photo-button">
+            <span>Agregar fotos</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              class="visually-hidden"
+              name="photos"
+              data-action="add-photos" />
+          </label>
+        </div>
+      </li>
+    </template>
+  </body>
+</html>
