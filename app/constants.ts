@@ -18,7 +18,7 @@ const PHOTO_QUALITY = 0.8
 const BACKUP_FORMAT = 'quickcasa-rental-inspection'
 const BACKUP_VERSION = 1
 
-const SITE_ADDRESS = 'quickcasa.github.io/rental-inspection'
+const SITE_ADDRESS = 'rental-inspection-six.vercel.app'
 
 const KINDS: readonly InspectionKind[] = ['move-in', 'move-out', 'routine']
 
