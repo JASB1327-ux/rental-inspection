@@ -78,13 +78,10 @@ function buildReportPdf(
   )
   writeSignatures(writer, inspection)
   writer.space(12)
-  writer.text(
-    `Hecho con la app gratuita de inspección de rentas de ${SITE_ADDRESS}.`,
-    {
-      size: 9,
-      muted: true,
-    },
-  )
+  writer.text(`Hecho con la app de inspección de rentas de ${SITE_ADDRESS}.`, {
+    size: 9,
+    muted: true,
+  })
   writePhotos(writer, numbered, inspection.timeZone)
 
   const shortAddress =
